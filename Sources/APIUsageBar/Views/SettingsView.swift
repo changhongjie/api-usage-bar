@@ -60,40 +60,40 @@ private struct ProviderSettingsSection: View {
             if providerID == .exa {
                 TextField("Tracked API key ID", text: fieldBinding("apiKeyID"))
                 LabeledContent("Monthly spend cap") {
-                    TextField("USD", value: quotaBinding("costUSD"), format: .number)
-                        .frame(width: 110)
+                    QuantityField(
+                        value: quotaBinding("costUSD"),
+                        unit: "USD"
+                    )
                 }
                 LabeledContent("Monthly operation cap") {
-                    TextField("Operations", value: quotaBinding("operations"), format: .number)
-                        .frame(width: 110)
+                    QuantityField(
+                        value: quotaBinding("operations"),
+                        unit: "operations"
+                    )
                 }
             } else {
                 TextField("Project ID", text: fieldBinding("projectID"))
                 LabeledContent("Browser-minute cap") {
-                    TextField("Minutes", value: quotaBinding("browserMinutes"), format: .number)
-                        .frame(width: 110)
+                    QuantityField(
+                        value: quotaBinding("browserMinutes"),
+                        unit: "minutes"
+                    )
                 }
                 LabeledContent("Proxy-data cap") {
-                    TextField(
-                        "Bytes",
+                    QuantityField(
                         value: quotaBinding("proxyBytes"),
-                        format: .number
+                        unit: "bytes",
+                        fieldWidth: 130
                     )
-                    .frame(width: 160)
                 }
             }
 
             LabeledContent("Refresh interval") {
-                HStack {
-                    TextField(
-                        "Hours",
-                        value: providerBinding(\.refreshIntervalHours),
-                        format: .number
-                    )
-                    .frame(width: 70)
-                    Text("hours")
-                        .foregroundStyle(.secondary)
-                }
+                QuantityField(
+                    value: providerBinding(\.refreshIntervalHours),
+                    unit: "hours",
+                    fieldWidth: 70
+                )
             }
 
             LabeledContent("Billing-cycle day") {
@@ -182,6 +182,24 @@ private struct ProviderSettingsSection: View {
             keychainError = nil
         } catch {
             keychainError = error.localizedDescription
+        }
+    }
+}
+
+private struct QuantityField: View {
+    @Binding var value: Double
+    let unit: String
+    var fieldWidth: CGFloat = 100
+
+    var body: some View {
+        HStack(spacing: 8) {
+            TextField("", value: $value, format: .number)
+                .labelsHidden()
+                .multilineTextAlignment(.trailing)
+                .frame(width: fieldWidth)
+            Text(unit)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: true, vertical: false)
         }
     }
 }

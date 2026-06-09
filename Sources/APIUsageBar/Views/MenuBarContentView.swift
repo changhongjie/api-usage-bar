@@ -22,7 +22,7 @@ struct MenuBarContentView: View {
                 .frame(height: 220)
             } else {
                 ScrollView {
-                    LazyVStack(spacing: 10) {
+                    VStack(spacing: 10) {
                         ForEach(appState.enabledConfigurations) { configuration in
                             ProviderCardView(
                                 configuration: configuration,
@@ -35,7 +35,7 @@ struct MenuBarContentView: View {
                     }
                     .padding(12)
                 }
-                .frame(maxHeight: 430)
+                .frame(minHeight: 220, maxHeight: 430)
             }
 
             Divider()
@@ -49,8 +49,8 @@ struct MenuBarContentView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("API Usage")
                     .font(.headline)
-                if let constrained = appState.mostConstrained {
-                    Text("Most constrained: \(constrained.provider.id.displayName)")
+                if !appState.enabledConfigurations.isEmpty {
+                    Text("\(appState.enabledConfigurations.count) providers monitored")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 } else {

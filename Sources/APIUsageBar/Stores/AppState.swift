@@ -34,26 +34,22 @@ final class AppState: ObservableObject {
         configuration.providers.filter(\.isEnabled)
     }
 
-    var mostConstrained: (
-        provider: ProviderConfiguration,
-        metric: UsageMetric,
-        utilization: Double
-    )? {
-        enabledConfigurations.compactMap { provider in
-            guard let metric = statuses[provider.id]?.snapshot?
-                .mostConstrainedMetric(configuration: provider),
-                  let utilization = metric.utilization(in: provider)
-            else {
-                return nil
-            }
-            return (provider, metric, utilization)
+    var providerSummaries: [(provider: ProviderConfiguration, utilization: Double?)] {
+        enabledConfigurations.map { provider in
+            let utilization = statuses[provider.id]?.snapshot?
+                .mostConstrainedMetric(configuration: provider)?
+                .utilization(in: provider)
+            return (provider, utilization)
         }
-        .max { $0.utilization < $1.utilization }
     }
 
     var menuBarTitle: String {
-        guard let constrained = mostConstrained else { return "API" }
-        return "\(constrained.provider.id.displayName) \(Int(constrained.utilization * 100))%"
+        guard !providerSummaries.isEmpty else { return "API" }
+        return providerSummaries.map { summary in
+            let percentage = summary.utilization.map { "\(Int($0 * 100))%" } ?? "--"
+            return "\(summary.provider.id.displayName) \(percentage)"
+        }
+        .joined(separator: " · ")
     }
 
     func start() {
